@@ -9,21 +9,34 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 24, bottom: 12, left: 0, right: 0}),
 }));
 
+// Off by default so the two-page flow below stays the baseline; the lock
+// page has its own tests further down.
+let mockLockSupported = false;
+
 jest.mock('../src/native/LauncherModule', () => ({
   hasUsageAccess: jest.fn(() => false),
   isDefaultLauncher: jest.fn(() => false),
+  canLockScreen: jest.fn(() => false),
+  get isLockScreenSupported() {
+    return mockLockSupported;
+  },
   requestUsageAccess: jest.fn(),
   requestDefaultLauncher: jest.fn(),
+  requestLockScreenPermission: jest.fn(),
 }));
 
 import {
+  canLockScreen,
   hasUsageAccess,
   isDefaultLauncher,
+  requestLockScreenPermission,
 } from '../src/native/LauncherModule';
 import {WelcomeScreen} from '../src/screens/WelcomeScreen';
 
 const mockUsage = hasUsageAccess as jest.Mock;
 const mockDefault = isDefaultLauncher as jest.Mock;
+const mockCanLock = canLockScreen as jest.Mock;
+const mockRequestLock = requestLockScreenPermission as jest.Mock;
 
 /** Every string the screen currently renders, flattened. */
 function collect(node: unknown): string[] {
@@ -72,6 +85,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockUsage.mockReturnValue(false);
   mockDefault.mockReturnValue(false);
+  mockCanLock.mockReturnValue(false);
+  mockLockSupported = false;
 });
 
 describe('with nothing granted', () => {
@@ -126,6 +141,53 @@ describe('with usage access already granted', () => {
 
     press(tree, 'Get started');
     expect(textOf(tree)).not.toContain('Usage access');
+    expect(textOf(tree)).toContain('Make it home');
+  });
+});
+
+describe('double tap to lock, where the device supports it', () => {
+  beforeEach(() => {
+    mockLockSupported = true;
+  });
+
+  it('shows the accessibility disclosure between usage access and home', () => {
+    const {tree, onDone} = render();
+
+    press(tree, 'Get started');
+    expect(textOf(tree)).toContain('1 of 3');
+
+    press(tree, 'Not now');
+    expect(textOf(tree)).toContain('2 of 3');
+    expect(textOf(tree)).toContain('Double tap to lock');
+    expect(textOf(tree)).toContain('AccessibilityService API');
+    expect(textOf(tree)).toContain('Agree');
+
+    press(tree, 'No thanks');
+    expect(textOf(tree)).toContain('3 of 3');
+    expect(textOf(tree)).toContain('Make it home');
+    expect(mockRequestLock).not.toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('opens Accessibility settings only on Agree', () => {
+    mockUsage.mockReturnValue(true);
+    const {tree} = render();
+
+    press(tree, 'Get started');
+    expect(textOf(tree)).toContain('Double tap to lock');
+    expect(mockRequestLock).not.toHaveBeenCalled();
+
+    press(tree, 'Agree');
+    expect(mockRequestLock).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes over the page once the service is already on', () => {
+    mockUsage.mockReturnValue(true);
+    mockCanLock.mockReturnValue(true);
+    const {tree} = render();
+
+    press(tree, 'Get started');
+    expect(textOf(tree)).not.toContain('Double tap to lock');
     expect(textOf(tree)).toContain('Make it home');
   });
 });

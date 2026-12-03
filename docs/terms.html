@@ -16,7 +16,7 @@
         <p class="eyebrow">JODE Launcher</p>
         <h1>Terms &amp; Conditions</h1>
         <p class="meta">
-          Effective 1 September 2026 · Last updated 1 September 2026
+          Effective 1 September 2026 · Last updated 3 December 2026
         </p>
       </header>
 
@@ -74,13 +74,16 @@
           it performed itself.
         </li>
         <li>
-          <strong>Device administrator (force lock)</strong> — enables
-          double-tap-to-lock. This is the only administrator policy the app
-          holds; it cannot wipe the device, change your password, or read your
-          content. Note that Android requires an administrator to be
-          deactivated, under
-          <em>Settings → Security → Device admin apps</em>, before the app can
-          be uninstalled while it is enabled.
+          <strong>Accessibility Service (double tap to lock)</strong> — enables
+          double tap to lock, which turns the display off like the power
+          button. The app uses Android’s AccessibilityService API for this one
+          action only; the service cannot read screen content or what you type,
+          and no data is collected through it. The app asks for your consent
+          before opening Android’s Accessibility settings, and you can switch
+          the service off at any time under
+          <em>Settings → Accessibility → JODE Launcher</em>. See the
+          <a href="privacy-policy.html#accessibility">Privacy Policy</a> for
+          details.
         </li>
         <li>
           <strong>Home app role</strong> — makes the app your default home
@@ -126,6 +129,14 @@
 
       <h2>9. Disclaimer of warranties</h2>
       <p>
+        <strong>You install and use the app entirely at your own risk.</strong>
+        You are solely responsible for your device and for keeping your own
+        backups of any data on it. We collect no data from you and hold no copy
+        of anything on your device, so we cannot recover, restore, or replace
+        any data, settings, or content that is lost, deleted, or corrupted for
+        any reason.
+      </p>
+      <p>
         To the fullest extent permitted by law, the app is provided
         <strong>“as is” and “as available”, without warranty of any kind</strong>,
         express or implied, including any implied warranty of merchantability,
@@ -138,8 +149,9 @@
       <p>
         To the fullest extent permitted by law, we shall not be liable for any
         indirect, incidental, special, consequential, exemplary, or punitive
-        damages, or for any loss of data, profits, revenue, goodwill, or device
-        functionality, arising out of or relating to your use of or inability to
+        damages, or for any loss or corruption of data, loss of profits,
+        revenue, or goodwill, device malfunction, or any other loss or damage
+        of any kind, whatever its cause, arising out of or relating to your use of or inability to
         use the app, whether based in contract, tort, negligence, strict
         liability, or otherwise, and even if advised of the possibility of such
         damages.
