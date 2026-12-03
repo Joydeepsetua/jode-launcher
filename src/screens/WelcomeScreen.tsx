@@ -3,6 +3,7 @@ import {
   AppState,
   Image,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -10,12 +11,19 @@ import {
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
+  canLockScreen,
   hasUsageAccess,
   isDefaultLauncher,
+  isLockScreenSupported,
   requestDefaultLauncher,
+  requestLockScreenPermission,
   requestUsageAccess,
 } from '../native/LauncherModule';
 import {DARK_THEME} from '../theme';
+import {
+  LOCK_DISCLOSURE_BODY,
+  LOCK_DISCLOSURE_TITLE,
+} from '../utils/lockDisclosure';
 
 const LOGO = require('../assets/logo.png');
 
@@ -29,19 +37,27 @@ type Request = {
   title: string;
   body: string;
   action: string;
+  /** The way past; "Not now" unless the page needs a plainer refusal. */
+  decline?: string;
   onAction: () => void;
   /** True once the system says this no longer needs asking. */
   satisfied: boolean;
 };
 
 /**
- * First run, in three screens: an introduction, then one request per screen.
+ * First run: an introduction, then one request per screen.
  *
  * Usage access is asked for before the Home role because it is the one Android
  * will never prompt for on its own — there is no dialog, only a list in
  * Settings the user has to find — and because it is what makes the launcher's
  * first screen worth looking at. The Home role comes last, once the app has
  * something to show and has explained itself.
+ *
+ * Double tap to lock sits between them, on Android 9 and later. Its page is the
+ * prominent disclosure Google Play requires for the AccessibilityService API:
+ * the full explanation, an explicit "Agree" that is the only way on to
+ * Accessibility settings, and "No thanks" that changes nothing. It lives here,
+ * in the flow every user passes through, rather than only behind the gesture.
  *
  * Both requests are skippable. Neither permission is needed to search and
  * launch apps, and a launcher that holds its own front door shut until you
@@ -64,8 +80,9 @@ export function WelcomeScreen({onDone}: Props) {
   const [dismissed, setDismissed] = useState<readonly string[]>([]);
   const [usageAccess, setUsageAccess] = useState(hasUsageAccess);
   const [isDefault, setIsDefault] = useState(isDefaultLauncher);
+  const [canLock, setCanLock] = useState(canLockScreen);
 
-  // Both requests are answered in Settings, so coming back is the only moment
+  // Every request is answered in Settings, so coming back is the only moment
   // either answer can have changed.
   useEffect(() => {
     const subscription = AppState.addEventListener(
@@ -74,6 +91,7 @@ export function WelcomeScreen({onDone}: Props) {
         if (status === 'active') {
           setUsageAccess(hasUsageAccess());
           setIsDefault(isDefaultLauncher());
+          setCanLock(canLockScreen());
         }
       },
     );
@@ -94,6 +112,19 @@ export function WelcomeScreen({onDone}: Props) {
         onAction: requestUsageAccess,
         satisfied: usageAccess,
       },
+      ...(isLockScreenSupported
+        ? [
+            {
+              key: 'lock',
+              title: LOCK_DISCLOSURE_TITLE,
+              body: LOCK_DISCLOSURE_BODY,
+              action: 'Agree',
+              decline: 'No thanks',
+              onAction: requestLockScreenPermission,
+              satisfied: canLock,
+            } satisfies Request,
+          ]
+        : []),
       {
         key: 'home',
         title: 'Make it home',
@@ -106,7 +137,7 @@ export function WelcomeScreen({onDone}: Props) {
         satisfied: isDefault,
       },
     ],
-    [usageAccess, isDefault],
+    [usageAccess, canLock, isDefault],
   );
 
   /**
@@ -213,7 +244,10 @@ export function WelcomeScreen({onDone}: Props) {
         JODE
       </Text>
 
-      <View style={styles.body}>
+      <ScrollView
+        style={styles.bodyScroll}
+        contentContainerStyle={styles.body}
+        showsVerticalScrollIndicator={false}>
         <Text
           style={[
             styles.eyebrow,
@@ -235,7 +269,7 @@ export function WelcomeScreen({onDone}: Props) {
           ]}>
           {current.body}
         </Text>
-      </View>
+      </ScrollView>
 
       <View style={styles.footerBetween}>
         <Pressable
@@ -249,7 +283,7 @@ export function WelcomeScreen({onDone}: Props) {
               styles.skipText,
               {color: theme.colors.textMuted},
             ]}>
-            Not now
+            {current.decline ?? 'Not now'}
           </Text>
         </Pressable>
 
@@ -304,10 +338,16 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   // Takes the space between the wordmark and the actions, so the request sits
-  // in the middle of the screen wherever the copy happens to end.
-  body: {
+  // in the middle of the screen wherever the copy happens to end. Scrolls when
+  // the copy is longer than the space, as the lock disclosure can be on a small
+  // screen or with large text.
+  bodyScroll: {
     flex: 1,
+  },
+  body: {
+    flexGrow: 1,
     justifyContent: 'center',
+    paddingVertical: 24,
   },
   eyebrow: {
     fontSize: 12,

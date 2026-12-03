@@ -16,7 +16,7 @@
         <p class="eyebrow">JODE Launcher</p>
         <h1>Privacy Policy</h1>
         <p class="meta">
-          Effective 1 September 2026 · Last updated 1 September 2026
+          Effective 1 September 2026 · Last updated 3 December 2026
         </p>
       </header>
 
@@ -104,15 +104,17 @@
             </tr>
             <tr>
               <td>
-                A device-administrator entry limited to the single “lock screen”
-                policy
+                Nothing. The optional Accessibility Service reads no screen
+                content, text, or events; it can only ask Android to turn the
+                display off
               </td>
               <td>
-                So double-tapping the home screen can lock the device, if you
-                enable it
+                So double-tapping the home screen can turn the screen off, if
+                you enable it
               </td>
               <td>
-                Held by Android; grants no access to any content on your device
+                No data is read, collected, stored, or shared through this
+                service
               </td>
             </tr>
           </tbody>
@@ -166,14 +168,37 @@
         at any time in the same Settings screen.
       </p>
 
-      <h3>Device administrator (lock screen)</h3>
+      <h3 id="accessibility">Accessibility Service (double tap to lock)</h3>
       <p>
-        Optional. If you enable it, the app holds one device-administrator
-        policy — <em>force lock</em> — which allows the double-tap-to-lock
-        gesture to turn off the screen. It does not allow the app to wipe your
-        device, read or change your password, monitor your activity, or access
-        any content. You can revoke it at any time under
-        <em>Settings → Security → Device admin apps</em>.
+        Optional and off by default. JODE Launcher uses Android’s
+        <strong>AccessibilityService API</strong> for one feature only:
+        <strong>Double tap to lock</strong>. When you double tap an empty part
+        of the home screen, the app asks Android to turn the display off, just
+        like pressing the power button. Fingerprint and face unlock keep
+        working.
+      </p>
+      <p>
+        The service is configured so that it <strong>cannot read window
+        content</strong> and receives <strong>no accessibility events</strong>.
+        It does not see what is on your screen, what you type, which apps you
+        use, or any other content. No personal or sensitive data is collected,
+        stored, transmitted, or shared through this service, and the app has no
+        internet permission with which to send anything.
+      </p>
+      <p>
+        Before you are taken to Android’s Accessibility settings, the app shows
+        a disclosure explaining exactly this and asks for your consent. If you
+        decline, nothing changes. If you agree, you switch the service on
+        yourself under <em>Settings → Accessibility → JODE Launcher</em>, and
+        you can switch it off there at any time. The rest of the launcher works
+        normally without it. This feature requires Android 9 or later.
+      </p>
+
+      <h3>Request to uninstall apps (<code>REQUEST_DELETE_PACKAGES</code>)</h3>
+      <p>
+        Lets the long-press menu open Android’s own uninstall dialog for an app
+        you choose. It removes nothing by itself: you confirm every uninstall in
+        the system’s screen. It gives the app no access to any data.
       </p>
 
       <h3>Home app role</h3>
@@ -196,7 +221,11 @@
         of local state described in section 5 remains on your device until you
         clear the app’s data or uninstall it, at which point it is removed
         permanently. No request to us is needed, and no copy exists anywhere
-        else. If you would like to confirm this, write to
+        else. Because we hold no copy of anything on your device, we cannot
+        restore or recover any data that is lost; please keep your own backups.
+        Use of the app is at your own risk, as set out in our
+        <a href="terms.html">Terms &amp; Conditions</a>. If you would like to
+        confirm this, write to
         <a href="mailto:zypido@gmail.com">zypido@gmail.com</a>.
       </p>
 
